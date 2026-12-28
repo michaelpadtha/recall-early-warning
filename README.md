@@ -69,6 +69,8 @@ To see the case-study page, download the repo and open `dashboard/index.html` in
 
 ## Who did what
 
-Michael Padtha directed the project. Claude, an AI model made by Anthropic, wrote the code, scored the complaints and ran the analysis.
+**Created by Michael Padtha.** I chose the problem, set the direction, and decided to test AI triage after an early check showed that complaint counts alone were a weak signal.
+
+I built it with Claude (Anthropic), which wrote the code and ran the analysis under my direction. Claude is also the model being tested, so it did the complaint scoring.
 
 Data: [NHTSA](https://www.nhtsa.gov/nhtsa-datasets-and-apis) public complaint, recall and investigation files.
