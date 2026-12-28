@@ -67,10 +67,8 @@ To see the case-study page, download the repo and open `dashboard/index.html` in
 | `analysis/watchlist.py` | Current alarms ranked by EB05 |
 | `data/out/` | Frozen sample, AI scores, results and watchlist |
 
-## Who did what
+## Credits
 
-**Created by Michael Padtha.** I chose the problem, set the direction, and decided to test AI triage after an early check showed that complaint counts alone were a weak signal.
-
-I built it with Claude (Anthropic), which wrote the code and ran the analysis under my direction. Claude is also the model being tested, so it did the complaint scoring.
+Created by Michael Padtha. Built with Claude (Anthropic), which was also the model being tested.
 
 Data: [NHTSA](https://www.nhtsa.gov/nhtsa-datasets-and-apis) public complaint, recall and investigation files.
