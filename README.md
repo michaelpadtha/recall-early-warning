@@ -4,6 +4,8 @@
 
 Car owners file complaints with NHTSA, the US auto safety regulator. A sudden rise can mean a defect, but most rises lead nowhere. This project raises statistical alarms on historical complaints, has an AI model read the complaint text with vehicle names and outcomes hidden, and checks its scores against the recalls that followed.
 
+![Power BI dashboard: ranked complaint spikes with a monthly heatmap and a vehicle drill-down](docs/power-bi-watchlist.png)
+
 ## Result
 
 The AI ranked alarms better than complaint counts and the statistical alarm score. Its lead over two simple machine-learning models is **not proven**.
@@ -24,7 +26,7 @@ The AI ranked alarms better than complaint counts and the statistical alarm scor
 
 ## Method
 
-1. **Model the data.** NHTSA complaint, recall and investigation files are loaded into DuckDB and cleaned with dbt (12 models, 27 data tests).
+1. **Model the data.** NHTSA complaint, recall and investigation files are loaded into DuckDB and cleaned with dbt (12 models, 27 data tests). That leaves about 1.1 million vehicle complaints received since 2009.
 2. **Raise alarms.** An empirical Bayes gamma-Poisson score flags vehicle and part pairs with more complaints than their own history predicts. EB05 is a cautious lower estimate of how many times above expected the count is. An alarm needs EB05 of at least 2 and five complaints in six months.
 3. **Replay history.** Each alarm uses only complaints NHTSA had received before that date. This gave 1,722 alarms from 2012 to 2025, and 7.6% had a matching recall within 12 months.
 4. **Score blind.** The AI (Claude) read up to five masked complaints per alarm and gave a 0 to 100 recall score. The scores were saved and hashed before being compared with the answers.
@@ -53,6 +55,8 @@ python analysis/evaluate.py   # about 2 minutes: reproduce the results table
 
 `refresh.sh` downloads the latest NHTSA files (about 400 MB), rebuilds and tests the models, and writes `data/out/watchlist.csv`. It is one command started by hand, and it makes no AI calls. `evaluate.py` uses the saved AI scores, so it needs no AI access either. Run `refresh.sh` first, because the complaint text comes from the download and is not stored here.
 
+To explore the Power BI dashboard, open `powerbi/RecallAlarms.pbip` in Power BI Desktop and select **Refresh now**. Page 1 ranks current complaint spikes with statistics, not AI. Page 2 shows how the AI test came out. The data is a snapshot as of December 1, 2026, stored inside the file.
+
 To see the case-study page, download the repo and open `dashboard/index.html` in a browser. It is a snapshot from December 28, 2026.
 
 ## What's here
@@ -65,10 +69,11 @@ To see the case-study page, download the repo and open `dashboard/index.html` in
 | `analysis/sample.py` | Draws and masks the sample. **Do not rerun it:** it overwrites the frozen sample |
 | `analysis/evaluate.py` | Accuracy, intervals and model comparisons |
 | `analysis/watchlist.py` | Current alarms ranked by EB05 |
+| `powerbi/` | Power BI project, and the script that generates it |
 | `data/out/` | Frozen sample, AI scores, results and watchlist |
 
 ## Credits
 
-Created by Michael Padtha. Built with Claude (Anthropic), which was also the model being tested.
+Created by Michael Padtha. I defined the research question, designed the analytical methodology, and guided the technical implementation. Preliminary findings showed that complaint volume alone was an insufficient indicator, which informed my decision to evaluate AI-based complaint triage. Claude (Anthropic) was used for code implementation, analytical execution, and complaint scoring under my direction.
 
 Data: [NHTSA](https://www.nhtsa.gov/nhtsa-datasets-and-apis) public complaint, recall and investigation files.

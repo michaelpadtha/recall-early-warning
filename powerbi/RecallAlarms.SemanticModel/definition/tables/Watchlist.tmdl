@@ -1,0 +1,68 @@
+/// One row per current alarm: a vehicle and part with unusual complaint activity
+table 'Watchlist'
+
+	column 'Rank'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Rank
+
+	column 'Vehicle and part'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Vehicle and part
+
+	column 'Brand'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Brand
+
+	column 'Part'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Part
+
+	column 'Model years'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Model years
+
+	column 'Complaints, 6 months'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: Complaints, 6 months
+
+	column 'Complaints, prior 18 months'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: Complaints, prior 18 months
+
+	column 'Expected, 6 months'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: Expected, 6 months
+
+	column 'Spike score value'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Spike score value
+
+	column 'NHTSA status'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: NHTSA status
+
+	column 'Investigation opened'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Investigation opened
+
+	partition 'Watchlist' = m
+		mode: import
+		source =
+				let
+					Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("pVjbcts2EP0VjJ8lDgDexEdH9a2JGlf2JM148oBIiIwxTbok5VZ/XxALEoBICVL6QloAzbOXs2cXfHq6IBcTdHFbFmuG7kVeNhNUN5xXotj0G+0fD9YixTRRd3XF7YUEtL3Nglit/VEiUbzzuhEb1oiyaNcuvk/Q0wU1cEux3vBcFHyCeLGRdwfwql+ScNEEyWvc/gIAolCzQP2IAqpee2dDSgPQG6sbRNGOs6ruDJ8SMiUhGBO2i5erbcXQ4re/Juit/IdXTcVE0W+0f9w7y/IlCi2CGKTtNQlmYAghpxuCwylOwJCoXZyztchztkJX9YrlbO3EpdschEZZEapwaBtgJUiTM0yZTSkGU+JRU9DVw5fTzYEoqCjhIP5f5iSGL5/Xu7rmOz9bgBSznpxZkIINUfxLNFH//Tvnb+imYsUazZ95Vb5wjj7ZtrQPjJtCFc8I2KCzE2bH60RZf7ldC3QZTtDPLc9RvZOV+dqtt/drd5liohwEbyH6VMOR43DKmtvdVoZToI9lwZwow/rAOaj80BCQBPAjgFI9DAfl+0kUqzIv0OLj3IbTy/twJIO7QtCk0t6RyAOnvL9ZzNG37UtZ2GBy8UBJKVcyqG7NH/D1bA4Takf3gRUNQ9d8kFUrzMPEZn2BE6es4N1HXA978n6V5N3kvBoAd8wdoFKidJeqK8RDhT+JgdZd/LEv3So/12W1RldS8+34t4uDTMctIEnUFXyOVQZorIyI4kCZQYNZ9ksFDWXyWO5KmYn59Ha5L/2wNar92GKhZntnTOqJguLVR8HQQ1nxoin3UeXWKCQxFRZB/AMQ2CCdeSBT21H2Wu0kds4qWd4/KvbCa9fZD/0axVhZazo8PhlzZiR7Lt7F6rSJAiilMIDsEYiJBPTFNevi+sjzfFsJt3PqqDoVHptYEj1PdFlMfQOMek62gPeqzHmD5mVeVmxdul72+0NPgXyQGUhq2Hma+LCJi/2lzJtBNTvQQyHR9aR+UU1cje6REngcxqW7ouGblka20/3ANJZaW7s0oHdWDHvZWLB3+cbVi83bTjps1lKlNCCKGbSkTINF52l3pG0w0rWU8tmqp1u0nRWDqo1NoCMwQRdQ7OnFunmKumYFuqzEju1jwt4oKowaUV+7tOO1b+CArqel4mY5S+waMhLhlJFpkQB7MlYKtlf16pnL3K5YMaCx3j1C4sRilI5w6NEmOrM78VUuW3F1yqgDEqOTmTmqH3p6H1WPP/I6l4eMci09kfNcva3feFHrB9WmqhtnufVTdV6srspT3QCB5XGgC5ieMdfidCpNguOPlrJqV8uxAN2zlfgpVmxEUeCJAzOCYVw3JtlWHY4MzKQL0dTbH6J+FujztpEZWY9MKOahcRtoj04dhfGaQPvqvp6SGHvlJVSpgMrKzGyvJ0QJ6JlEYWTQVXYrNs+dw2e048ShPPWodhjt8+/byfzr5j/DPHgbSTv2n3PwtplnS9yy3Gz5uRIXhVYLD2EapoEvFgm8MJebrEJ0RHRg6wjLjKDjrvyIZ0AJU7dtX/29FUX575mdWxcatQ7YndvE00hBFkdOsCeeX+O+stLeZ19lqer4sPiKFmGE72wguXjgKAmkAooFun35znZAgeXlAt1X5avk3Yh8yN3xkJoGBsHtA+ohUkTMKLRsvxwZ7/ohaOjfzKJOZo0ER3Bo55wUJ+xOW9qpvVkLm0ZF9KcGDYVDD1Z4oBu4c61pBXtj7cx8nYM5lpKOLPjkc3M8xdlUHifBolHpslCNcLlBoGa6hUz2+uwNQjxyXDba3NWIrczENJ/Mya0XK+m/8fyZnvGNJ+xlSA8/+vSAfaRVNt7wgteiRjcpHmDqvSNfIBKLwokf9vt/", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [#"Rank" = _t, #"Vehicle and part" = _t, #"Brand" = _t, #"Part" = _t, #"Model years" = _t, #"Complaints, 6 months" = _t, #"Complaints, prior 18 months" = _t, #"Expected, 6 months" = _t, #"Spike score value" = _t, #"NHTSA status" = _t, #"Investigation opened" = _t]),
+					Typed = Table.TransformColumnTypes(Source, {{"Rank", Int64.Type}, {"Vehicle and part", type text}, {"Brand", type text}, {"Part", type text}, {"Model years", type text}, {"Complaints, 6 months", Int64.Type}, {"Complaints, prior 18 months", Int64.Type}, {"Expected, 6 months", type number}, {"Spike score value", type number}, {"NHTSA status", type text}, {"Investigation opened", type text}}, "en-US")
+				in
+					Typed

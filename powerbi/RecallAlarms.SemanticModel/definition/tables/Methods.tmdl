@@ -1,0 +1,56 @@
+/// Blind test of five ways to rank past alarms
+table 'Methods'
+
+	column 'Order'
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Order
+
+	column 'Method'
+		dataType: string
+		summarizeBy: none
+		sortByColumn: Order
+		sourceColumn: Method
+
+	column 'Ranking score value'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Ranking score value
+
+	column 'Low'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: Low
+
+	column 'High'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: High
+
+	column '95% interval'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: 95% interval
+
+	column 'AI lead'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: AI lead
+
+	column 'Verdict'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Verdict
+
+	partition 'Methods' = m
+		mode: import
+		source =
+				let
+					Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("hZExb8QgDIX/ihXppstVIQ1cGKtOXbrc0CHKwAX3gkoAETL03zcBIqVdOiA9y8Lfs1/XFaQooXh5A49CKvOAMCIMdnJaKBPmrVk9Md5mQZokrm29CUZOECxc29NWxdeX0BWx+WG9vDgRAnoDk5Wo85CKJ0EJ3+dHQes0rYrTzhyc3T282kVLuK/WRmEGTJTnrfO+THf088Ua/f2LsjN26+0BwZLhM6n+Y8R9b0EENQc1CA2zU18I82A9ZsI1ExqemYzFX7RKLJZZ9YF1W5yzPqAswdiwHtx8Kj+hTFCa7ZiwJfI3DZpxhOSaR1yTsqA84erjamu+g0bh1xOJcQ266Psf", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [#"Order" = _t, #"Method" = _t, #"Ranking score value" = _t, #"Low" = _t, #"High" = _t, #"95% interval" = _t, #"AI lead" = _t, #"Verdict" = _t]),
+					Typed = Table.TransformColumnTypes(Source, {{"Order", Int64.Type}, {"Method", type text}, {"Ranking score value", type number}, {"Low", type number}, {"High", type number}, {"95% interval", type text}, {"AI lead", type text}, {"Verdict", type text}}, "en-US")
+				in
+					Typed

@@ -1,0 +1,13 @@
+{
+  "name": "RecallTheme",
+  "dataColors": [
+    "#4C9BFF",
+    "#FF4B45",
+    "#C7D6EE",
+    "#8CC4FF",
+    "#2F7DF6"
+  ],
+  "background": "#16263F",
+  "foreground": "#F5F6FF",
+  "tableAccent": "#2F7DF6"
+}

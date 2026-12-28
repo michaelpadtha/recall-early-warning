@@ -1,0 +1,91 @@
+/// Report measures
+table 'Key Measures'
+
+	/// Lower bound of observed over expected complaints (EB05)
+	measure 'Spike score' = MAX ( Watchlist[Spike score value] )
+		formatString: 0.0
+
+	/// Alarms in the current filter
+	measure 'Alarms' = COUNTROWS ( Watchlist )
+		formatString: 0
+
+	/// Alarms with an NHTSA investigation opened in the past 24 months
+	measure 'Investigated' = CALCULATE ( COUNTROWS ( Watchlist ), KEEPFILTERS ( Watchlist[NHTSA status] = "Investigation in past 2 years" ) ) + 0
+		formatString: 0
+
+	/// Selected alarm, last six months
+	measure 'Recent complaints' = VAR r = COALESCE ( CALCULATE ( MIN ( Watchlist[Rank] ), KEEPFILTERS ( Watchlist[NHTSA status] = "Investigation in past 2 years" ) ), MIN ( Watchlist[Rank] ) ) RETURN CALCULATE ( SUM ( Watchlist[Complaints, 6 months] ), Watchlist[Rank] = r )
+		formatString: #,0
+
+	/// Selected alarm, expected from its own history
+	measure 'Expected complaints' = VAR r = COALESCE ( CALCULATE ( MIN ( Watchlist[Rank] ), KEEPFILTERS ( Watchlist[NHTSA status] = "Investigation in past 2 years" ) ), MIN ( Watchlist[Rank] ) ) RETURN CALCULATE ( SUM ( Watchlist[Expected, 6 months] ), Watchlist[Rank] = r )
+		formatString: #,0
+
+	/// Selected alarm
+	measure 'Selected spike score' = VAR r = COALESCE ( CALCULATE ( MIN ( Watchlist[Rank] ), KEEPFILTERS ( Watchlist[NHTSA status] = "Investigation in past 2 years" ) ), MIN ( Watchlist[Rank] ) ) RETURN CALCULATE ( MAX ( Watchlist[Spike score value] ), Watchlist[Rank] = r )
+		formatString: 0.0
+
+	/// Before the six-month window
+	measure 'Earlier months' = VAR r = COALESCE ( CALCULATE ( MIN ( Watchlist[Rank] ), KEEPFILTERS ( Watchlist[NHTSA status] = "Investigation in past 2 years" ) ), MIN ( Watchlist[Rank] ) ) VAR w = MAX ( 'Calendar'[In spike window] ) VAR i = CALCULATE ( MAX ( Complaints[Investigation opened] ), Watchlist[Rank] = r ) RETURN IF ( w = 0 && i = 0, CALCULATE ( SUM ( Complaints[Complaints] ), Watchlist[Rank] = r ) )
+		formatString: #,0
+
+	/// The window that raised the alarm
+	measure 'Last six months' = VAR r = COALESCE ( CALCULATE ( MIN ( Watchlist[Rank] ), KEEPFILTERS ( Watchlist[NHTSA status] = "Investigation in past 2 years" ) ), MIN ( Watchlist[Rank] ) ) VAR w = MAX ( 'Calendar'[In spike window] ) VAR i = CALCULATE ( MAX ( Complaints[Investigation opened] ), Watchlist[Rank] = r ) RETURN IF ( w = 1 && i = 0, CALCULATE ( SUM ( Complaints[Complaints] ), Watchlist[Rank] = r ) )
+		formatString: #,0
+
+	/// Complaints in a month when an investigation opened
+	measure 'NHTSA investigation opened' = VAR r = COALESCE ( CALCULATE ( MIN ( Watchlist[Rank] ), KEEPFILTERS ( Watchlist[NHTSA status] = "Investigation in past 2 years" ) ), MIN ( Watchlist[Rank] ) ) VAR w = MAX ( 'Calendar'[In spike window] ) VAR i = CALCULATE ( MAX ( Complaints[Investigation opened] ), Watchlist[Rank] = r ) RETURN IF ( i = 1, CALCULATE ( SUM ( Complaints[Complaints] ), Watchlist[Rank] = r ) )
+		formatString: #,0
+
+	/// Timeline title; defaults to the top-ranked alarm
+	measure 'Selected vehicle' = VAR r = COALESCE ( CALCULATE ( MIN ( Watchlist[Rank] ), KEEPFILTERS ( Watchlist[NHTSA status] = "Investigation in past 2 years" ) ), MIN ( Watchlist[Rank] ) ) RETURN CALCULATE ( SELECTEDVALUE ( Watchlist[Vehicle and part] ), Watchlist[Rank] = r )
+
+	/// Timeline subtitle
+	measure 'Selected detail' = VAR r = COALESCE ( CALCULATE ( MIN ( Watchlist[Rank] ), KEEPFILTERS ( Watchlist[NHTSA status] = "Investigation in past 2 years" ) ), MIN ( Watchlist[Rank] ) ) RETURN VAR y = CALCULATE ( SELECTEDVALUE ( Watchlist[Model years] ), Watchlist[Rank] = r ) RETURN "Complaints per month, model years " & y
+
+	/// Complaints before the six-month window, joined to its first month
+	measure 'Timeline before' = VAR r = COALESCE ( CALCULATE ( MIN ( Watchlist[Rank] ), KEEPFILTERS ( Watchlist[NHTSA status] = "Investigation in past 2 years" ) ), MIN ( Watchlist[Rank] ) ) VAR w = MAX ( 'Calendar'[In spike window] ) VAR i = CALCULATE ( MAX ( Complaints[Investigation opened] ), Watchlist[Rank] = r ) RETURN IF ( w = 0 || MAX ( 'Calendar'[Month] ) = DATE ( 2026, 6, 1 ), CALCULATE ( SUM ( Complaints[Complaints] ), Watchlist[Rank] = r ) )
+		formatString: #,0
+
+	/// Complaints in the six-month window
+	measure 'Timeline spike' = VAR r = COALESCE ( CALCULATE ( MIN ( Watchlist[Rank] ), KEEPFILTERS ( Watchlist[NHTSA status] = "Investigation in past 2 years" ) ), MIN ( Watchlist[Rank] ) ) VAR w = MAX ( 'Calendar'[In spike window] ) VAR i = CALCULATE ( MAX ( Complaints[Investigation opened] ), Watchlist[Rank] = r ) RETURN IF ( w = 1, CALCULATE ( SUM ( Complaints[Complaints] ), Watchlist[Rank] = r ) )
+		formatString: #,0
+
+	/// Expected monthly pace
+	measure 'Timeline expected' = VAR w = MAX ( 'Calendar'[In spike window] ) RETURN IF ( w = 1, [Expected complaints] / 6 )
+		formatString: 0.0
+
+	/// Sentence that rewrites itself for the selected vehicle
+	measure 'Selected story' = VAR r = COALESCE ( CALCULATE ( MIN ( Watchlist[Rank] ), KEEPFILTERS ( Watchlist[NHTSA status] = "Investigation in past 2 years" ) ), MIN ( Watchlist[Rank] ) ) RETURN VAR o = CALCULATE ( MAX ( Complaints[Month] ), Watchlist[Rank] = r, Complaints[Investigation opened] = 1 ) RETURN FORMAT ( [Recent complaints], "#,0" ) & " complaints in six months, against about " & FORMAT ( [Expected complaints], "#,0" ) & " expected." & IF ( NOT ISBLANK ( o ), " NHTSA opened an investigation in " & FORMAT ( o, "mmmm yyyy" ) & "." )
+
+	/// ROC AUC
+	measure 'Ranking score' = MAX ( Methods[Ranking score value] )
+		formatString: 0%
+
+	measure 'Pic flagged' = VAR n = [Alarms] + 0 VAR k = [Investigated] VAR dots = CONCATENATEX ( GENERATESERIES ( 1, n ), VAR i = [Value] - 1 VAR x = 236 + MOD ( i, 12 ) * 25 VAR y = 26 + INT ( i / 12 ) * 20 RETURN "<circle cx='" & x & "' cy='" & y & "' r='7' " & IF ( i < k, "fill='%23FF4B45' filter='url(%23g)'", "fill='%2344639A'" ) & "/>", "", [Value], ASC ) RETURN "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='560' height='124' viewBox='0 5 560 124' font-family='Bahnschrift, Segoe UI, sans-serif'><defs><filter id='g' x='-60%25' y='-60%25' width='220%25' height='220%25'><feGaussianBlur stdDeviation='3' result='b'/><feMerge><feMergeNode in='b'/><feMergeNode in='SourceGraphic'/></feMerge></filter><linearGradient id='h' x1='0' x2='1'><stop offset='0' stop-color='%23E23B3F'/><stop offset='1' stop-color='%23FF5650'/></linearGradient><linearGradient id='c' x1='0' x2='1'><stop offset='0' stop-color='%232F7DF6'/><stop offset='1' stop-color='%235BB0FF'/></linearGradient></defs><text x='24' y='76' font-size='68' fill='%23FFFFFF' font-weight='700'>" & n & "</text><text x='24' y='106' font-size='17' fill='%23B9C0E6' >complaint spikes flagged</text>" & dots & "<text x='229' y='111' font-size='15' fill='%23B9C0E6' ><tspan fill='%23FF7A74' font-weight='700'>" & k & "</tspan> with an NHTSA investigation</text></svg>"
+		dataCategory: ImageUrl
+
+	measure 'Pic versus' = VAR a = [Recent complaints] VAR e = [Expected complaints] VAR m = MAX ( a, e ) VAR wa = ROUND ( 330 * DIVIDE ( a, m ), 0 ) VAR we = MAX ( ROUND ( 330 * DIVIDE ( e, m ), 0 ), 3 ) RETURN "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='560' height='124' viewBox='0 5 560 124' font-family='Bahnschrift, Segoe UI, sans-serif'><defs><filter id='g' x='-60%25' y='-60%25' width='220%25' height='220%25'><feGaussianBlur stdDeviation='3' result='b'/><feMerge><feMergeNode in='b'/><feMergeNode in='SourceGraphic'/></feMerge></filter><linearGradient id='h' x1='0' x2='1'><stop offset='0' stop-color='%23E23B3F'/><stop offset='1' stop-color='%23FF5650'/></linearGradient><linearGradient id='c' x1='0' x2='1'><stop offset='0' stop-color='%232F7DF6'/><stop offset='1' stop-color='%235BB0FF'/></linearGradient></defs><text x='24' y='51' font-size='42' fill='%23FFFFFF' font-weight='700'>" & FORMAT ( a, "#,0" ) & "</text><rect x='126' y='24' width='" & wa & "' height='26' rx='6' fill='url(%23h)'/><text x='24' y='97' font-size='32' fill='%238CC4FF' font-weight='700'>" & FORMAT ( e, "#,0" ) & "</text><rect x='126' y='76' width='" & we & "' height='18' rx='5' fill='url(%23c)'/><text x='126' y='68' font-size='15' fill='%23B9C0E6' >complaints in six months</text><text x='126' y='112' font-size='15' fill='%23B9C0E6' >expected in six months</text></svg>"
+		dataCategory: ImageUrl
+
+	measure 'Pic gauge' = VAR s = [Selected spike score] VAR f = ROUND ( 251 * MIN ( s, 9 ) / 9, 0 ) RETURN "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='408' height='124' viewBox='0 5 408 124' font-family='Bahnschrift, Segoe UI, sans-serif'><defs><filter id='g' x='-60%25' y='-60%25' width='220%25' height='220%25'><feGaussianBlur stdDeviation='3' result='b'/><feMerge><feMergeNode in='b'/><feMergeNode in='SourceGraphic'/></feMerge></filter><linearGradient id='h' x1='0' x2='1'><stop offset='0' stop-color='%23E23B3F'/><stop offset='1' stop-color='%23FF5650'/></linearGradient><linearGradient id='c' x1='0' x2='1'><stop offset='0' stop-color='%232F7DF6'/><stop offset='1' stop-color='%235BB0FF'/></linearGradient></defs><path d='M 30 104 A 80 80 0 0 1 190 104' fill='none' stroke='%232C4268' stroke-width='16' stroke-linecap='round'/><path d='M 30 104 A 80 80 0 0 1 190 104' fill='none' stroke='url(%23h)' stroke-width='16' stroke-linecap='round' stroke-dasharray='" & f & " 600'/><text x='110' y='104' font-size='46' fill='%23FFFFFF' font-weight='700' text-anchor='middle'>" & FORMAT ( s, "0.0" ) & "</text><text x='226' y='62' font-size='24' fill='%23FFFFFF' font-weight='700'>spike score</text><text x='226' y='86' font-size='15' fill='%23B9C0E6' >cautious estimate of</text><text x='226' y='105' font-size='15' fill='%23B9C0E6' >times above expected</text></svg>"
+		dataCategory: ImageUrl
+
+	measure 'Complaints by month, Dec 2024 to Nov 2026' = VAR r = SELECTEDVALUE ( Watchlist[Rank] ) VAR t = FILTER ( CALCULATETABLE ( Complaints, Watchlist[Rank] = r ), Complaints[Month] >= DATE ( 2024, 12, 1 ) ) VAR m = MAX ( MAXX ( t, Complaints[Complaints] ), 1 ) VAR strip = CONCATENATEX ( t, VAR v = Complaints[Complaints] / m VAR x = DATEDIFF ( DATE ( 2024, 12, 1 ), Complaints[Month], MONTH ) * 16 + 2 VAR c = SWITCH ( TRUE (), v = 0, "20345A", v <= 0.15, "27508A", v <= 0.3, "2C6DB8", v <= 0.5, "4C9FF5", v <= 0.7, "B93A40", v <= 0.88, "FF4B45", "FF6D61" ) RETURN "<rect x='" & x & "' y='3' width='14' height='22' rx='3' fill='%23" & c & "'/>", "", Complaints[Month], ASC ) RETURN IF ( NOT ISBLANK ( r ), "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='388' height='28' viewBox='0 0 388 28'>" & strip & "</svg>" )
+		dataCategory: ImageUrl
+
+	measure 'Score and 95% range' = VAR a = SELECTEDVALUE ( Methods[Ranking score value] ) VAR l = SELECTEDVALUE ( Methods[Low] ) VAR h = SELECTEDVALUE ( Methods[High] ) VAR ai = SELECTEDVALUE ( Methods[Order] ) = 1 VAR xl = ROUND ( ( l - 0.35 ) * 800, 0 ) VAR xh = ROUND ( ( h - 0.35 ) * 800, 0 ) VAR xa = ROUND ( ( a - 0.35 ) * 800, 0 ) VAR p = IF ( ai, "url(%23c)", "%234A6AA3" ) VAR q = IF ( ai, "", "" ) RETURN IF ( NOT ISBLANK ( a ), "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='420' height='84' viewBox='0 0 420 84' font-family='Bahnschrift, Segoe UI, sans-serif'><defs><filter id='g' x='-60%25' y='-60%25' width='220%25' height='220%25'><feGaussianBlur stdDeviation='3' result='b'/><feMerge><feMergeNode in='b'/><feMergeNode in='SourceGraphic'/></feMerge></filter><linearGradient id='h' x1='0' x2='1'><stop offset='0' stop-color='%23E23B3F'/><stop offset='1' stop-color='%23FF5650'/></linearGradient><linearGradient id='c' x1='0' x2='1'><stop offset='0' stop-color='%232F7DF6'/><stop offset='1' stop-color='%235BB0FF'/></linearGradient></defs><path d='M120 0V84' stroke='%238FA3C4' stroke-width='2' stroke-dasharray='4 5'/><rect x='" & xl & "' y='46' width='" & xh - xl & "' height='14' rx='7' fill='" & p & "' " & q & "/><circle cx='" & xa & "' cy='53' r='13' fill='%23FFFFFF' " & q & "/><text x='" & xa & "' y='30' font-size='27' fill='%23FFFFFF' font-weight='700' text-anchor='middle'>" & FORMAT ( a * 100, "0" ) & "%25</text></svg>" )
+		dataCategory: ImageUrl
+
+	measure 'Pic AI score' = VAR a = CALCULATE ( MAX ( Methods[Ranking score value] ), Methods[Order] = 1 ) VAR f = ROUND ( 880 * a, 0 ) RETURN "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='420' height='420' viewBox='0 0 420 420' font-family='Bahnschrift, Segoe UI, sans-serif'><defs><filter id='g' x='-60%25' y='-60%25' width='220%25' height='220%25'><feGaussianBlur stdDeviation='3' result='b'/><feMerge><feMergeNode in='b'/><feMergeNode in='SourceGraphic'/></feMerge></filter><linearGradient id='h' x1='0' x2='1'><stop offset='0' stop-color='%23E23B3F'/><stop offset='1' stop-color='%23FF5650'/></linearGradient><linearGradient id='c' x1='0' x2='1'><stop offset='0' stop-color='%232F7DF6'/><stop offset='1' stop-color='%235BB0FF'/></linearGradient></defs><circle cx='210' cy='210' r='140' fill='none' stroke='%232C4268' stroke-width='30'/><circle cx='210' cy='210' r='140' fill='none' stroke='url(%23c)' stroke-width='30' stroke-linecap='round' stroke-dasharray='" & f & " 2000' transform='rotate(-90 210 210)'/><text x='210' y='232' font-size='92' fill='%23FFFFFF' font-weight='700' text-anchor='middle'>" & FORMAT ( a * 100, "0" ) & "%25</text><text x='210' y='266' font-size='21' fill='%23B9C0E6' text-anchor='middle'>ranking score</text></svg>"
+		dataCategory: ImageUrl
+
+	column Value
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Value
+
+	partition 'Key Measures' = m
+		mode: import
+		source = #table(type table [Value = Int64.Type], {{1}})

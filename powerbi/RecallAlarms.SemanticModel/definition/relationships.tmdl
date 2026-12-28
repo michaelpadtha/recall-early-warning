@@ -1,0 +1,7 @@
+relationship complaints_watchlist
+	fromColumn: Complaints.Rank
+	toColumn: Watchlist.Rank
+
+relationship complaints_calendar
+	fromColumn: Complaints.Month
+	toColumn: Calendar.Month

@@ -1,0 +1,5 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1600,height:900},deviceScaleFactor:2});
+const P={bg1:[[24,112,560,124],[596,112,560,124],[1168,112,408,124],[24,250,776,590],[812,250,764,590]],bg2:[[24,116,480,704],[516,116,1060,704]]};
+for(const k in P){await p.setContent(`<style>body{margin:0;width:1600px;height:900px;overflow:hidden;position:relative;background:radial-gradient(1000px 560px at 6% -8%,#2563eb77,transparent 70%),radial-gradient(1000px 600px at 100% 110%,#1e40af66,transparent 70%),#0d1a31}
+.t{position:absolute;left:0;top:0;width:100%;height:4px;background:#2f7df6}
+.p{position:absolute;box-sizing:border-box;border-radius:18px;border:1.5px solid transparent;background:linear-gradient(#16263f,#16263f) padding-box,linear-gradient(135deg,#3b7ddd,#2c4268 35%,#2c4268) border-box;box-shadow:0 10px 40px #0005}</style><div class=t></div>`+P[k].map(r=>`<div class=p style="left:${r[0]}px;top:${r[1]}px;width:${r[2]}px;height:${r[3]}px"></div>`).join(''));await p.screenshot({path:k+'.png'})}await b.close()})()

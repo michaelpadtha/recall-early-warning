@@ -1,0 +1,127 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.2.0/schema.json",
+  "name": "7be622c6c028a6195d04",
+  "displayName": "Watchlist",
+  "displayOption": "FitToPage",
+  "height": 900,
+  "width": 1600,
+  "objects": {
+    "background": [
+      {
+        "properties": {
+          "color": {
+            "solid": {
+              "color": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'#0D1A31'"
+                  }
+                }
+              }
+            }
+          },
+          "transparency": {
+            "expr": {
+              "Literal": {
+                "Value": "0D"
+              }
+            }
+          },
+          "image": {
+            "image": {
+              "name": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'bg1.png'"
+                  }
+                }
+              },
+              "url": {
+                "expr": {
+                  "ResourcePackageItem": {
+                    "PackageName": "RegisteredResources",
+                    "PackageType": 1,
+                    "ItemName": "bg1.png"
+                  }
+                }
+              },
+              "scaling": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'Fit'"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    ],
+    "outspace": [
+      {
+        "properties": {
+          "color": {
+            "solid": {
+              "color": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'#0D1A31'"
+                  }
+                }
+              }
+            }
+          },
+          "transparency": {
+            "expr": {
+              "Literal": {
+                "Value": "0D"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "visualInteractions": [
+    {
+      "source": "heat",
+      "target": "picVersus",
+      "type": "DataFilter"
+    },
+    {
+      "source": "heat",
+      "target": "picGauge",
+      "type": "DataFilter"
+    },
+    {
+      "source": "heat",
+      "target": "timeline",
+      "type": "DataFilter"
+    },
+    {
+      "source": "heat",
+      "target": "picFlagged",
+      "type": "NoFilter"
+    },
+    {
+      "source": "timeline",
+      "target": "heat",
+      "type": "NoFilter"
+    },
+    {
+      "source": "timeline",
+      "target": "picFlagged",
+      "type": "NoFilter"
+    },
+    {
+      "source": "timeline",
+      "target": "picVersus",
+      "type": "NoFilter"
+    },
+    {
+      "source": "timeline",
+      "target": "picGauge",
+      "type": "NoFilter"
+    }
+  ]
+}
