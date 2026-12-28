@@ -1,0 +1,31 @@
+version: 2
+models:
+  - name: stg_complaints
+    columns:
+      - {name: odino, data_tests: [not_null]}
+      - {name: received_date, data_tests: [not_null]}
+      - {name: component_group, data_tests: [{accepted_values: {arguments: {values: [Steering, Brakes, Fuel system, Engine, Powertrain, Suspension]}}}]}
+  - name: stg_recalls
+    columns: [{name: campaign, data_tests: [not_null]}]
+  - name: int_recall_events
+    columns:
+      - {name: report_date, data_tests: [not_null]}
+      - {name: component_group, data_tests: [not_null, {relationships: {arguments: {to: ref('dim_component'), field: component_group}}}]}
+  - name: dim_component
+    columns: [{name: component_group, data_tests: [unique, not_null]}]
+  - name: dim_vehicle_family
+    columns: [{name: vehicle_family, data_tests: [unique, not_null]}]
+  - name: fct_alarm
+    columns:
+      - {name: alarm_id, data_tests: [unique, not_null]}
+      - {name: vehicle_family, data_tests: [{relationships: {arguments: {to: ref('dim_vehicle_family'), field: vehicle_family}}}]}
+      - {name: component_group, data_tests: [{relationships: {arguments: {to: ref('dim_component'), field: component_group}}}]}
+      - {name: recalled_within_12m, data_tests: [not_null]}
+  - name: fct_ai_triage
+    columns:
+      - {name: alarm_id, data_tests: [unique, not_null, {relationships: {arguments: {to: ref('fct_alarm'), field: alarm_id}}}]}
+      - {name: batch, data_tests: [{accepted_values: {arguments: {values: [pilot, holdout]}}}]}
+  - name: fct_watchlist
+    columns:
+      - {name: rank, data_tests: [unique, not_null]}
+      - {name: eb05, data_tests: [not_null]}

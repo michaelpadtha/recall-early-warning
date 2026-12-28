@@ -1,0 +1,55 @@
+
+== holdout: n=85 recalls=29 base rate=0.076
+
+== pilot: n=95 recalls=31 base rate=0.076
+
+== pooled: n=180 recalls=60 base rate=0.076
+
+== holdout, unseen vehicle+part: n=71 recalls=27 base rate=0.076
+                          sample                               method    n  recalls    auc     lo     hi  prec_top20   p_lo   p_hi
+0                        holdout                         AI judgement   85       29  0.675  0.540  0.808       0.199  0.104  0.323
+1                        holdout  AI formula (consistency x severity)   85       29  0.573  0.445  0.713       0.113  0.038  0.218
+2                        holdout                      Complaint count   85       29  0.501  0.374  0.633       0.067  0.000  0.179
+3                        holdout                           EB05 score   85       29  0.562  0.438  0.681       0.113  0.026  0.218
+4                        holdout                     Structured model   85       29  0.624  0.502  0.741       0.160  0.067  0.279
+5                        holdout                         Bag of words   85       29  0.616  0.497  0.742       0.092  0.026  0.241
+6                          pilot                         AI judgement   95       31  0.715  0.600  0.820       0.189  0.078  0.319
+7                          pilot  AI formula (consistency x severity)   95       31  0.583  0.469  0.693       0.088  0.024  0.185
+8                          pilot                      Complaint count   95       31  0.498  0.369  0.630       0.082  0.012  0.159
+9                          pilot                           EB05 score   95       31  0.609  0.478  0.738       0.113  0.050  0.224
+10                         pilot                     Structured model   95       31  0.583  0.455  0.704       0.090  0.025  0.197
+11                         pilot                         Bag of words   95       31  0.609  0.478  0.741       0.090  0.024  0.274
+12                        pooled                         AI judgement  180       60  0.698  0.614  0.782       0.196  0.125  0.281
+13                        pooled  AI formula (consistency x severity)  180       60  0.580  0.488  0.677       0.098  0.048  0.160
+14                        pooled                      Complaint count  180       60  0.500  0.411  0.594       0.076  0.028  0.136
+15                        pooled                           EB05 score  180       60  0.578  0.496  0.664       0.114  0.073  0.182
+16                        pooled                     Structured model  180       60  0.600  0.518  0.680       0.130  0.073  0.185
+17                        pooled                         Bag of words  180       60  0.609  0.519  0.699       0.076  0.040  0.204
+18  holdout, unseen vehicle+part                         AI judgement   71       27  0.672  0.526  0.814       0.201  0.095  0.338
+19  holdout, unseen vehicle+part  AI formula (consistency x severity)   71       27  0.591  0.453  0.730       0.106  0.029  0.223
+20  holdout, unseen vehicle+part                      Complaint count   71       27  0.520  0.384  0.652       0.077  0.012  0.238
+21  holdout, unseen vehicle+part                           EB05 score   71       27  0.571  0.433  0.700       0.131  0.015  0.238
+22  holdout, unseen vehicle+part                     Structured model   71       27  0.621  0.498  0.742       0.156  0.075  0.275
+23  holdout, unseen vehicle+part                         Bag of words   71       27  0.627  0.489  0.771       0.144  0.026  0.273
+                          sample                               versus   diff     lo     hi
+0                        holdout  AI formula (consistency x severity)  0.102 -0.002  0.215
+1                        holdout                      Complaint count  0.173  0.015  0.344
+2                        holdout                           EB05 score  0.113 -0.048  0.281
+3                        holdout                     Structured model  0.050 -0.136  0.249
+4                        holdout                         Bag of words  0.058 -0.120  0.243
+5                          pilot  AI formula (consistency x severity)  0.133  0.029  0.236
+6                          pilot                      Complaint count  0.217  0.025  0.403
+7                          pilot                           EB05 score  0.106 -0.041  0.255
+8                          pilot                     Structured model  0.133 -0.037  0.303
+9                          pilot                         Bag of words  0.106 -0.054  0.263
+10                        pooled  AI formula (consistency x severity)  0.118  0.047  0.189
+11                        pooled                      Complaint count  0.197  0.072  0.320
+12                        pooled                           EB05 score  0.119  0.019  0.223
+13                        pooled                     Structured model  0.098 -0.023  0.217
+14                        pooled                         Bag of words  0.089 -0.027  0.200
+15  holdout, unseen vehicle+part  AI formula (consistency x severity)  0.081 -0.012  0.177
+16  holdout, unseen vehicle+part                      Complaint count  0.152 -0.013  0.327
+17  holdout, unseen vehicle+part                           EB05 score  0.101 -0.073  0.285
+18  holdout, unseen vehicle+part                     Structured model  0.051 -0.145  0.250
+19  holdout, unseen vehicle+part                         Bag of words  0.045 -0.133  0.228
+severity 3 vs NHTSA harm flag [[852, 23], [1, 21]]

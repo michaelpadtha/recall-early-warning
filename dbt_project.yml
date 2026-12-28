@@ -1,0 +1,15 @@
+name: recall_alarm_triage
+version: "1.0.0"
+profile: recall_alarm_triage
+model-paths: ["models"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+vars:
+  raw_dir: "data/raw"
+  out_dir: "data/out"
+  min_units_affected: 1000
+models:
+  recall_alarm_triage:
+    staging: {+materialized: table}
+    intermediate: {+materialized: table}
+    marts: {+materialized: table}

@@ -1,0 +1,13 @@
+data/raw/
+data/nhtsa/
+data/*.duckdb*
+target/
+logs/
+dbt_packages/
+__pycache__/
+.user.yml
+# contains complaint text; regenerate locally from the NHTSA files
+data/out/blind_cases.txt
+# dated snapshots written by refresh.sh
+data/out/watchlist_*.csv
+.venv/
